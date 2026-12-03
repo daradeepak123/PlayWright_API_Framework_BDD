@@ -1,57 +1,75 @@
 pipeline {
     agent any
 
-    environment {
-        REQRES_BASE_URL = 'https://reqres.in/api'
-        ORANGEHRM_URL = 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login'
-        ORANGEHRM_USERNAME = 'Admin'
-        ORANGEHRM_PASSWORD = 'admin123'
-    }
-
     tools {
         nodejs 'NodeJS'
+    }
+
+    options {
+        skipDefaultCheckout(true)
+        timestamps()
+    }
+
+    environment {
+        CI = 'true'
+        REQRES_BASE_URL = 'https://reqres.in/api'
+        PLAYWRIGHT_JUNIT_OUTPUT_NAME = 'test-results/junit.xml'
     }
 
     stages {
         stage('Checkout') {
             steps {
-                echo 'Checking out source code'
+                checkout scm
             }
         }
 
         stage('Install Dependencies') {
             steps {
-                sh 'npm ci'
+                script {
+                    if (isUnix()) {
+                        sh 'npm ci'
+                    } else {
+                        bat 'npm ci'
+                    }
+                }
             }
         }
 
-        stage('Install Playwright Browsers') {
+        stage('Install Playwright Chromium') {
             steps {
-                sh 'npx playwright install --with-deps'
+                script {
+                    if (isUnix()) {
+                        sh 'npx playwright install --with-deps chromium'
+                    } else {
+                        bat 'npx playwright install chromium'
+                    }
+                }
             }
         }
 
-        stage('Run OrangeHRM UI Tests') {
-            steps {
-                sh '''
-                    export ORANGEHRM_URL="${ORANGEHRM_URL}"
-                    export ORANGEHRM_USERNAME="${ORANGEHRM_USERNAME}"
-                    export ORANGEHRM_PASSWORD="${ORANGEHRM_PASSWORD}"
-                    npx playwright test tests/OrangeHRM*.spec.ts tests/PIM_Module_Complete.spec.ts --reporter=line --workers=1
-                '''
-            }
-        }
-
-        stage('Run API Tests') {
+        stage('Run Playwright Tests') {
             steps {
                 withCredentials([
                     string(credentialsId: 'reqres-api-key', variable: 'REQRES_API_KEY')
                 ]) {
-                    sh '''
-                        export REQRES_BASE_URL="${REQRES_BASE_URL}"
-                        export REQRES_API_KEY="${REQRES_API_KEY}"
-                        npx playwright test tests/reqresApi.spec.ts --reporter=line --workers=1
-                    '''
+                    script {
+                        def testCommand = 'npx playwright test ' +
+                            'tests/OrangeHRMBTN.spec.ts ' +
+                            'tests/OrangeHRMDashboard.spec.ts ' +
+                            'tests/OrangeHRMFlow.spec.ts ' +
+                            'tests/OrangeHRMHomeFunFlow.spec.ts ' +
+                            'tests/OrangeHRMHomeFunFlowButtonFlow.spec.ts ' +
+                            'tests/OrangeHRMHomeFunFlowButtonValidation.spec.ts ' +
+                            'tests/PIM_Module_Complete.spec.ts ' +
+                            'tests/reqresApi.spec.ts ' +
+                            '--project=chromium --reporter=line,junit,html --workers=1'
+
+                        if (isUnix()) {
+                            sh testCommand
+                        } else {
+                            bat testCommand
+                        }
+                    }
                 }
             }
         }
@@ -59,14 +77,14 @@ pipeline {
 
     post {
         always {
+            junit testResults: 'test-results/junit.xml', allowEmptyResults: true
             archiveArtifacts artifacts: 'playwright-report/**, test-results/**', allowEmptyArchive: true
-            junit 'test-results/**/*.xml'
         }
         success {
-            echo 'OrangeHRM + API pipeline completed successfully'
+            echo 'Playwright UI and API pipeline completed successfully'
         }
         failure {
-            echo 'OrangeHRM + API pipeline failed'
+            echo 'Playwright UI and API pipeline failed'
         }
     }
 }
