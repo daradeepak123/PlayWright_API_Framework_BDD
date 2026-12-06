@@ -20,30 +20,16 @@ export class UIHelper {
     }
 
     static async verifyHeading(locator: Locator, expectedText: string) {
-        if (await this.isReady(locator)) {
-            const actualText = await locator.innerText();
-            console.log('Heading Text:', actualText);
-            await expect(locator).toHaveText(expectedText);
-        } else {
-            console.log('Heading is not visible or enabled');
-        }
+        await expect(locator).toBeVisible();
+        await expect(locator).toHaveText(expectedText);
     }
 
     static async fillTextBox(locator: Locator, text: string) {
-        if (await this.isReady(locator)) {
-            await locator.clear();
-            await locator.fill(text);
-        } else {
-            console.log('TextBox is not visible or enabled');
-        }
+        await locator.fill(text);
     }
 
     static async clickElement(locator: Locator) {
-        if (await this.isReady(locator)) {
-            await locator.click();
-        } else {
-            console.log('Element is not visible or enabled');
-        }
+        await locator.click();
     }
 
     // ==================== INSTANCE METHODS ====================
