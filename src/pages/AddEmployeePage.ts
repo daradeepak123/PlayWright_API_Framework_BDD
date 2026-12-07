@@ -29,7 +29,9 @@ export class AddEmployeePage {
     private readonly employeeIdInput = 'input:below(text=Employee Id)';
 
     // Create Login Details Section
-    private readonly createLoginCheckbox = 'input[type="checkbox"]:has-text("Create Login Details")';
+    private readonly createLoginCheckbox = '.oxd-switch-wrapper input[type="checkbox"]';
+    private readonly createLoginToggle = '.oxd-switch-wrapper';
+    private readonly usernameInput = '.oxd-input-group:has-text("Username") input';
 
     // Action Buttons
     private readonly saveButton = 'button:has-text("Save")';
@@ -152,7 +154,7 @@ export class AddEmployeePage {
         const checkbox = this.page.locator(this.createLoginCheckbox).first();
         const isChecked = await checkbox.isChecked();
         if (!isChecked) {
-            await checkbox.check();
+            await this.page.locator(this.createLoginToggle).click();
             // Wait for login fields to appear
             await this.page.waitForTimeout(500);
         }
@@ -165,7 +167,7 @@ export class AddEmployeePage {
         const checkbox = this.page.locator(this.createLoginCheckbox).first();
         const isChecked = await checkbox.isChecked();
         if (isChecked) {
-            await checkbox.uncheck();
+            await this.page.locator(this.createLoginToggle).click();
             await this.page.waitForTimeout(500);
         }
     }
@@ -185,7 +187,7 @@ export class AddEmployeePage {
         await this.checkCreateLoginDetailsCheckbox();
 
         // Fill username
-        const usernameInput = this.page.locator('input[placeholder="Username"]').first();
+        const usernameInput = this.page.locator(this.usernameInput).first();
         if (await UIHelper.isReady(usernameInput)) {
             await UIHelper.fillTextBox(usernameInput, username);
         }
@@ -349,8 +351,8 @@ export class AddEmployeePage {
      * Verify login details checkbox is visible
      */
     async verifyLoginDetailsCheckboxVisible(): Promise<boolean> {
-        const checkbox = this.page.locator(this.createLoginCheckbox).first();
-        return await checkbox.isVisible();
+        const toggle = this.page.locator(this.createLoginToggle).first();
+        return await toggle.isVisible();
     }
 
     /**
@@ -358,7 +360,7 @@ export class AddEmployeePage {
      */
     async verifyLoginFieldsAppear(): Promise<boolean> {
         await this.checkCreateLoginDetailsCheckbox();
-        const usernameInput = this.page.locator('input[placeholder="Username"]').first();
+        const usernameInput = this.page.locator(this.usernameInput).first();
         return await usernameInput.isVisible();
     }
 

@@ -13,8 +13,8 @@ export class ConfigurationPage {
 
     // Generic Page Elements
     private readonly pageHeading = 'h5, h6';
-    private readonly dataTable = 'table[role="table"]';
-    private readonly tableRows = `${this.dataTable} tbody tr`;
+    private readonly dataTable = '[role="table"]';
+    private readonly tableRows = `${this.dataTable} [role="row"]:has([role="cell"])`;
     private readonly tableCheckboxes = `${this.dataTable} input[type="checkbox"]`;
 
     // Search Section
@@ -46,7 +46,7 @@ export class ConfigurationPage {
      * Navigate to Reporting Methods configuration page
      */
     async navigateToReportingMethods(): Promise<void> {
-        await this.page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/admin/viewReportingMethods');
+        await this.page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/pim/viewReportingMethods');
         await this.page.waitForLoadState('networkidle');
     }
 
@@ -54,7 +54,7 @@ export class ConfigurationPage {
      * Navigate to Termination Reasons configuration page
      */
     async navigateToTerminationReasons(): Promise<void> {
-        await this.page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/admin/viewTerminationReasons');
+        await this.page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/pim/viewTerminationReasons');
         await this.page.waitForLoadState('networkidle');
     }
 
@@ -131,7 +131,7 @@ export class ConfigurationPage {
             throw new Error(`Row index ${rowIndex} out of bounds`);
         }
         const row = rows[rowIndex];
-        const cells = await row.locator('td').all();
+        const cells = await row.getByRole('cell').all();
         return await cells[1]?.innerText() || '';
     }
 
@@ -145,7 +145,7 @@ export class ConfigurationPage {
             throw new Error(`Row index ${rowIndex} out of bounds`);
         }
         const row = rows[rowIndex];
-        const cells = await row.locator('td').all();
+        const cells = await row.getByRole('cell').all();
 
         return {
             name: await cells[1]?.innerText() || '',

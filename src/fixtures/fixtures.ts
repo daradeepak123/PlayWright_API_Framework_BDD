@@ -79,8 +79,8 @@ export const test = base.extend<TestFixtures>({
   /**
    * Initialize DashboardPage fixture
    */
-  dashboardPage: async ({ page }, use) => {
-    const dashboardPage = new DashBoardPage(page);
+  dashboardPage: async ({ authenticatedPage }, use) => {
+    const dashboardPage = new DashBoardPage(authenticatedPage);
     await use(dashboardPage);
   },
 
@@ -88,40 +88,40 @@ export const test = base.extend<TestFixtures>({
    * Initialize PIMPage fixture
    * Note: PIMPage is currently empty. Extend it with PIM-specific methods as needed.
    */
-  pimPage: async ({ page }, use) => {
-    const pimPage = new PIMPage(page);
+  pimPage: async ({ authenticatedPage }, use) => {
+    const pimPage = new PIMPage(authenticatedPage);
     await use(pimPage);
   },
 
   /**
    * Initialize AddEmployeePage fixture
    */
-  addEmployeePage: async ({ page }, use) => {
-    const addEmployeePage = new AddEmployeePage(page);
+  addEmployeePage: async ({ authenticatedPage }, use) => {
+    const addEmployeePage = new AddEmployeePage(authenticatedPage);
     await use(addEmployeePage);
   },
 
   /**
    * Initialize EmployeeDetailsPage fixture
    */
-  employeeDetailsPage: async ({ page }, use) => {
-    const employeeDetailsPage = new EmployeeDetailsPage(page);
+  employeeDetailsPage: async ({ authenticatedPage }, use) => {
+    const employeeDetailsPage = new EmployeeDetailsPage(authenticatedPage);
     await use(employeeDetailsPage);
   },
 
   /**
    * Initialize ReportsPage fixture
    */
-  reportsPage: async ({ page }, use) => {
-    const reportsPage = new ReportsPage(page);
+  reportsPage: async ({ authenticatedPage }, use) => {
+    const reportsPage = new ReportsPage(authenticatedPage);
     await use(reportsPage);
   },
 
   /**
    * Initialize ConfigurationPage fixture
    */
-  configurationPage: async ({ page }, use) => {
-    const configurationPage = new ConfigurationPage(page);
+  configurationPage: async ({ authenticatedPage }, use) => {
+    const configurationPage = new ConfigurationPage(authenticatedPage);
     await use(configurationPage);
   },
 

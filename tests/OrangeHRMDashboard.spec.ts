@@ -34,35 +34,34 @@ test.describe('OrangeHRM Dashboard - Core Functionality Tests', () => {
 
     test('TC003: Dashboard heading is visible', async ({ page }) => {
         // Verify Dashboard heading exists
-        const heading = await page.locator('h6:has-text("Dashboard")').isVisible();
-        expect(heading).toBeTruthy();
+        await expect(page.locator('h6:has-text("Dashboard")')).toBeVisible();
     });
 
     // ==================== DASHBOARD CARDS TESTS ====================
 
     test('TC004: Time at Work card is visible', async ({ page }) => {
         const card = page.locator('text=Time at Work').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
     });
 
     test('TC005: My Actions card is visible', async ({ page }) => {
         const card = page.locator('text=My Actions').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
     });
 
     test('TC006: Quick Launch card is visible', async ({ page }) => {
         const card = page.locator('text=Quick Launch').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
     });
 
     test('TC007: Buzz Latest Posts card is visible', async ({ page }) => {
         const card = page.locator('text=Buzz Latest Posts').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
     });
 
     test('TC008: Employees on Leave Today card is visible', async ({ page }) => {
         const card = page.locator('text=Employees on Leave Today').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
     });
 
     // ==================== NAVIGATION TESTS ====================
@@ -113,12 +112,12 @@ test.describe('OrangeHRM Dashboard - Core Functionality Tests', () => {
 
     test('TC013: Upgrade button is visible', async ({ page }) => {
         const upgradeBtn = page.locator('button:has-text("Upgrade")');
-        expect(await upgradeBtn.isVisible()).toBeTruthy();
+        await expect(upgradeBtn).toBeVisible();
     });
 
     test('TC014: User profile is clickable', async ({ page }) => {
         const profileImg = page.locator('img[alt="profile picture"]').first();
-        expect(await profileImg.isVisible()).toBeTruthy();
+        await expect(profileImg).toBeVisible();
         
         // Try to click it
         await profileImg.click();
@@ -130,52 +129,52 @@ test.describe('OrangeHRM Dashboard - Core Functionality Tests', () => {
 
     test('TC015: PIM menu is visible', async ({ page }) => {
         const pimMenu = page.locator('a:has-text("PIM")').first();
-        expect(await pimMenu.isVisible()).toBeTruthy();
+        await expect(pimMenu).toBeVisible();
     });
 
     test('TC016: Leave menu is visible', async ({ page }) => {
         const leaveMenu = page.locator('a:has-text("Leave")').first();
-        expect(await leaveMenu.isVisible()).toBeTruthy();
+        await expect(leaveMenu).toBeVisible();
     });
 
     test('TC017: Time menu is visible', async ({ page }) => {
         const timeMenu = page.locator('a:has-text("Time")').first();
-        expect(await timeMenu.isVisible()).toBeTruthy();
+        await expect(timeMenu).toBeVisible();
     });
 
     test('TC018: Recruitment menu is visible', async ({ page }) => {
         const recruitmentMenu = page.locator('a:has-text("Recruitment")').first();
-        expect(await recruitmentMenu.isVisible()).toBeTruthy();
+        await expect(recruitmentMenu).toBeVisible();
     });
 
     test('TC019: My Info menu is visible', async ({ page }) => {
         const myInfoMenu = page.locator('a:has-text("My Info")').first();
-        expect(await myInfoMenu.isVisible()).toBeTruthy();
+        await expect(myInfoMenu).toBeVisible();
     });
 
     test('TC020: Performance menu is visible', async ({ page }) => {
         const perfMenu = page.locator('a:has-text("Performance")').first();
-        expect(await perfMenu.isVisible()).toBeTruthy();
+        await expect(perfMenu).toBeVisible();
     });
 
     // ==================== CARD INTERACTION TESTS ====================
 
     test('TC021: Time at Work card is interactive', async ({ page }) => {
         const card = page.locator('text=Time at Work').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
         // Ensure it's not in a disabled state
         expect(await card.isEnabled()).toBeTruthy();
     });
 
     test('TC022: My Actions card is interactive', async ({ page }) => {
         const card = page.locator('text=My Actions').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
         expect(await card.isEnabled()).toBeTruthy();
     });
 
     test('TC023: Quick Launch card is interactive', async ({ page }) => {
         const card = page.locator('text=Quick Launch').first();
-        expect(await card.isVisible()).toBeTruthy();
+        await expect(card).toBeVisible();
         expect(await card.isEnabled()).toBeTruthy();
     });
 
@@ -205,21 +204,16 @@ test.describe('OrangeHRM Dashboard - Core Functionality Tests', () => {
 
     test('TC025: Dashboard has main content area', async ({ page }) => {
         // Verify at least one dashboard card is visible
-        const hasCards = await page.locator('text=Time at Work').isVisible()
-            .catch(() => false);
-        expect(hasCards).toBeTruthy();
+        await expect(page.getByText('Time at Work', { exact: true })).toBeVisible();
     });
 
     test('TC026: Dashboard layout is correct', async ({ page }) => {
         // Check sidebar exists
         const sidebar = page.locator('nav').first();
-        const sidebarVisible = await sidebar.isVisible();
-        expect(sidebarVisible).toBeTruthy();
+        await expect(sidebar).toBeVisible();
         
         // Check banner exists
-        const banner = page.locator('banner').first();
-        const bannerVisible = await banner.isVisible();
-        expect(bannerVisible).toBeTruthy();
+        await expect(page.getByRole('banner')).toBeVisible();
     });
 
 });

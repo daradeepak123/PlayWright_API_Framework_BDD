@@ -15,20 +15,21 @@ export class EmployeeDetailsPage {
     private readonly pageHeading = 'h6:has-text("Personal Details")';
 
     // Tab Selectors
-    private readonly personalDetailsTab = 'button:has-text("Personal Details")';
-    private readonly contactDetailsTab = 'button:has-text("Contact Details")';
-    private readonly emergencyContactsTab = 'button:has-text("Emergency Contacts")';
-    private readonly dependentsTab = 'button:has-text("Dependents")';
-    private readonly immigrationTab = 'button:has-text("Immigration")';
-    private readonly jobDetailsTab = 'button:has-text("Job Details")';
-    private readonly salaryTab = 'button:has-text("Salary")';
-    private readonly reportToTab = 'button:has-text("Report-to")';
-    private readonly workExperienceTab = 'button:has-text("Work Experience")';
-    private readonly educationTab = 'button:has-text("Education")';
-    private readonly skillsTab = 'button:has-text("Skills")';
-    private readonly languagesTab = 'button:has-text("Languages")';
-    private readonly licensesTab = 'button:has-text("Licenses")';
-    private readonly membershipsTab = 'button:has-text("Memberships")';
+    private readonly personalDetailsTab = 'a:has-text("Personal Details")';
+    private readonly contactDetailsTab = 'a:has-text("Contact Details")';
+    private readonly emergencyContactsTab = 'a:has-text("Emergency Contacts")';
+    private readonly dependentsTab = 'a:has-text("Dependents")';
+    private readonly immigrationTab = 'a:has-text("Immigration")';
+    private readonly jobDetailsTab = 'a[href*="viewJobDetails"]';
+    private readonly salaryTab = 'a:has-text("Salary")';
+    private readonly reportToTab = 'a:has-text("Report-to")';
+    private readonly workExperienceTab = 'a:has-text("Work Experience")';
+    private readonly qualificationsTab = 'a[href*="viewQualifications"]';
+    private readonly educationTab = 'a:has-text("Education")';
+    private readonly skillsTab = 'a:has-text("Skills")';
+    private readonly languagesTab = 'a:has-text("Languages")';
+    private readonly licensesTab = 'a:has-text("Licenses")';
+    private readonly membershipsTab = 'a:has-text("Memberships")';
 
     // Action Buttons
     private readonly editButton = 'button:has-text("Edit")';
@@ -40,7 +41,7 @@ export class EmployeeDetailsPage {
     private readonly firstNameField = 'input[placeholder="First Name"]';
     private readonly middleNameField = 'input[placeholder="Middle Name"]';
     private readonly lastNameField = 'input[placeholder="Last Name"]';
-    private readonly employeeIdField = 'input:has-text("Employee Id")';
+    private readonly employeeIdField = '.oxd-input-group:has-text("Employee Id") input';
     private readonly dateOfBirthField = 'input[placeholder*="yyyy"]';
     private readonly genderDropdown = 'div:has-text("Gender") ~ div';
     private readonly maritalStatusDropdown = 'div:has-text("Marital Status") ~ div';
@@ -129,6 +130,12 @@ export class EmployeeDetailsPage {
      */
     async clickWorkExperienceTab(): Promise<void> {
         const tab = this.page.locator(this.workExperienceTab).first();
+        await UIHelper.clickElement(tab);
+        await this.page.waitForLoadState('networkidle');
+    }
+
+    async clickQualificationsTab(): Promise<void> {
+        const tab = this.page.locator(this.qualificationsTab).first();
         await UIHelper.clickElement(tab);
         await this.page.waitForLoadState('networkidle');
     }
@@ -354,7 +361,7 @@ export class EmployeeDetailsPage {
      * @param tabName - Tab name to check
      */
     async verifyTabAccessible(tabName: string): Promise<boolean> {
-        const tab = this.page.locator(`button:has-text("${tabName}")`).first();
+        const tab = this.page.locator(`a:has-text("${tabName}")`).first();
         return await tab.isVisible() && await tab.isEnabled();
     }
 

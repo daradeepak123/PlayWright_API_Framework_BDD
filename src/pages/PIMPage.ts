@@ -15,12 +15,12 @@ export class PIMPage {
     private readonly pageHeading = 'h5:has-text("Employee Information")';
 
     // Search/Filter Section Selectors
-    private readonly employeeNameInput = 'input[placeholder="Type for hints..."]:first-of-type';
-    private readonly employeeIdInput = 'input[placeholder="Employee Id"]';
-    private readonly employmentStatusDropdown = 'div:has-text("Employment Status") ~ div';
-    private readonly includeDropdown = 'div:has-text("Include") ~ div';
-    private readonly supervisorNameInput = 'input[placeholder="Type for hints..."]:nth-of-type(2)';
-    private readonly jobTitleDropdown = 'div:has-text("Job Title") ~ div';
+    private readonly employeeNameInput = 'input[placeholder="Type for hints..."]';
+    private readonly employeeIdInput = '.oxd-input-group:has-text("Employee Id") input';
+    private readonly employmentStatusDropdown = '.oxd-input-group:has-text("Employment Status") .oxd-select-text';
+    private readonly includeDropdown = '.oxd-input-group:has-text("Include") .oxd-select-text';
+    private readonly supervisorNameInput = 'input[placeholder="Type for hints..."]';
+    private readonly jobTitleDropdown = '.oxd-input-group:has-text("Job Title") .oxd-select-text';
 
     // Action Buttons
     private readonly searchButton = 'button:has-text("Search")';
@@ -28,8 +28,8 @@ export class PIMPage {
     private readonly addButton = 'button:has-text("Add")';
 
     // Table Selectors
-    private readonly employeeTable = 'table[role="table"]';
-    private readonly tableRows = `${this.employeeTable} tbody tr`;
+    private readonly employeeTable = '[role="table"]';
+    private readonly tableRows = `${this.employeeTable} [role="row"]:has([role="cell"])`;
     private readonly tableCheckboxes = `${this.employeeTable} input[type="checkbox"]`;
     private readonly firstNameColumn = 'columnheader:has-text("First (& Middle) Name")';
     private readonly lastNameColumn = 'columnheader:has-text("Last Name")';
@@ -58,6 +58,13 @@ export class PIMPage {
     async navigateToPIMEmployeeList(): Promise<void> {
         await this.page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/pim/viewEmployeeList');
         await this.page.waitForLoadState('networkidle');
+        await this.page.getByRole('row').nth(1).waitFor({ state: 'visible' });
+
+        const employeeNameInput = this.page.locator(this.employeeNameInput).first();
+        if (!(await employeeNameInput.isVisible())) {
+            await this.page.locator('.oxd-table-filter-header button').click();
+        }
+        await employeeNameInput.waitFor({ state: 'visible' });
     }
 
     /**
@@ -93,6 +100,13 @@ export class PIMPage {
     async searchEmployeeByName(employeeName: string): Promise<void> {
         const nameInput = this.page.locator(this.employeeNameInput).first();
         await UIHelper.fillTextBox(nameInput, employeeName);
+        const suggestion = this.page.locator('.oxd-autocomplete-option')
+            .filter({ hasNotText: 'Searching...' })
+            .first();
+        await suggestion.waitFor({ state: 'visible' });
+        if ((await suggestion.innerText()) !== 'No Records Found') {
+            await suggestion.click();
+        }
         await this.clickSearchButton();
     }
 
@@ -112,7 +126,7 @@ export class PIMPage {
      */
     async filterByEmploymentStatus(status: string): Promise<void> {
         await this.page.click(this.employmentStatusDropdown);
-        await this.page.click(`text=${status}`);
+        await this.page.getByRole('option', { name: status, exact: true }).click();
         await this.clickSearchButton();
     }
 
@@ -122,7 +136,7 @@ export class PIMPage {
      */
     async filterByJobTitle(jobTitle: string): Promise<void> {
         await this.page.click(this.jobTitleDropdown);
-        await this.page.click(`text=${jobTitle}`);
+        await this.page.getByRole('option', { name: jobTitle, exact: true }).click();
         await this.clickSearchButton();
     }
 
@@ -131,7 +145,7 @@ export class PIMPage {
      * @param supervisorName - Supervisor name to filter
      */
     async filterBySupervisor(supervisorName: string): Promise<void> {
-        const supervisorInput = this.page.locator(this.supervisorNameInput);
+        const supervisorInput = this.page.locator(this.supervisorNameInput).nth(1);
         await UIHelper.fillTextBox(supervisorInput, supervisorName);
         await this.clickSearchButton();
     }
@@ -142,7 +156,7 @@ export class PIMPage {
      */
     async setIncludeOption(option: string): Promise<void> {
         await this.page.click(this.includeDropdown);
-        await this.page.click(`text=${option}`);
+        await this.page.getByRole('option', { name: option, exact: true }).click();
     }
 
     /**
@@ -150,7 +164,15 @@ export class PIMPage {
      */
     async clickSearchButton(): Promise<void> {
         const searchBtn = this.page.locator(this.searchButton).first();
+        const searchResponse = this.page.waitForResponse((response) =>
+            response.url().includes('/api/v2/pim/employees?') &&
+            response.url().includes('model=detailed')
+        );
         await UIHelper.clickElement(searchBtn);
+        const response = await searchResponse;
+        if (!response.ok()) {
+            throw new Error(`Employee search request failed with status ${response.status()}`);
+        }
         await this.page.waitForLoadState('networkidle');
     }
 
@@ -191,16 +213,31 @@ export class PIMPage {
         }
 
         const row = rows[rowIndex];
-        const cells = await row.locator('td').all();
+        const cells = await row.getByRole('cell').all();
+
+        const cellTexts = await Promise.all(cells.map((cell) => cell.innerText()));
+        const labeledCells = cellTexts.some((text) => text.includes('First (& Middle) Name'));
+
+        if (labeledCells) {
+            return {
+                id: cellTexts[0]?.replace(/^Id\s*/, '').trim() || '',
+                firstName: cellTexts[2]?.replace(/^First \(& Middle\) Name\s*/, '').trim() || '',
+                lastName: cellTexts[3]?.replace(/^Last Name\s*/, '').trim() || '',
+                jobTitle: cellTexts[4] || '',
+                employmentStatus: cellTexts[5] || '',
+                subUnit: cellTexts[6] || '',
+                supervisor: cellTexts[7] || '',
+            };
+        }
 
         return {
-            id: await cells[1]?.innerText() || '',
-            firstName: await cells[2]?.innerText() || '',
-            lastName: await cells[3]?.innerText() || '',
-            jobTitle: await cells[4]?.innerText() || '',
-            employmentStatus: await cells[5]?.innerText() || '',
-            subUnit: await cells[6]?.innerText() || '',
-            supervisor: await cells[7]?.innerText() || '',
+            id: cellTexts[1] || '',
+            firstName: cellTexts[2] || '',
+            lastName: cellTexts[3] || '',
+            jobTitle: cellTexts[4] || '',
+            employmentStatus: cellTexts[5] || '',
+            subUnit: cellTexts[6] || '',
+            supervisor: cellTexts[7] || '',
         };
     }
 
@@ -221,9 +258,9 @@ export class PIMPage {
      * @param rowIndex - Index of the row to select
      */
     async selectEmployee(rowIndex: number): Promise<void> {
-        const checkboxes = await this.page.locator(this.tableCheckboxes).all();
-        if (rowIndex < checkboxes.length) {
-            await checkboxes[rowIndex + 1].check(); // +1 to skip header checkbox
+        const rows = await this.getTableRows();
+        if (rowIndex < rows.length) {
+            await rows[rowIndex].locator('.oxd-checkbox-wrapper').click();
         }
     }
 
@@ -259,7 +296,9 @@ export class PIMPage {
      * @param direction - 'asc' for ascending, 'desc' for descending
      */
     async sortByColumn(columnName: string, direction: 'asc' | 'desc' = 'asc'): Promise<void> {
-        const columnHeader = this.page.locator(`columnheader:has-text("${columnName}")`);
+        const columnHeader = this.page.getByRole('columnheader', {
+            name: new RegExp(columnName),
+        });
         
         // Click once for ascending
         await columnHeader.click();

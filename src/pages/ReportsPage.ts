@@ -21,8 +21,8 @@ export class ReportsPage {
     private readonly addButton = 'button:has-text("Add")';
 
     // Reports Table
-    private readonly reportsTable = 'table[role="table"]';
-    private readonly tableRows = `${this.reportsTable} tbody tr`;
+    private readonly reportsTable = '[role="table"]';
+    private readonly tableRows = `${this.reportsTable} [role="row"]:has([role="cell"])`;
     private readonly tableCheckboxes = `${this.reportsTable} input[type="checkbox"]`;
     private readonly reportNameColumn = 'text';
 
@@ -53,6 +53,7 @@ export class ReportsPage {
     async navigateToReports(): Promise<void> {
         await this.page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/pim/viewDefinedPredefinedReports');
         await this.page.waitForLoadState('networkidle');
+        await this.page.getByRole('row').nth(1).waitFor({ state: 'visible' });
     }
 
     /**
@@ -129,7 +130,7 @@ export class ReportsPage {
             throw new Error(`Row index ${rowIndex} out of bounds`);
         }
         const row = rows[rowIndex];
-        const cells = await row.locator('td').all();
+        const cells = await row.getByRole('cell').all();
         return await cells[1]?.innerText() || '';
     }
 
@@ -143,7 +144,7 @@ export class ReportsPage {
             throw new Error(`Row index ${rowIndex} out of bounds`);
         }
         const row = rows[rowIndex];
-        const cells = await row.locator('td').all();
+        const cells = await row.getByRole('cell').all();
 
         return {
             name: await cells[1]?.innerText() || '',
