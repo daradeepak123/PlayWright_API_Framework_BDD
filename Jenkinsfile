@@ -118,10 +118,10 @@ pipeline {
             archiveArtifacts artifacts: 'playwright-report/**, test-results/**', allowEmptyArchive: true
         }
         success {
-            echo 'Playwright UI and API pipeline completed successfully'
+            echo 'Playwright pipeline completed successfully'
         }
         failure {
-            echo 'Playwright UI and API pipeline failed'
+            echo 'Playwright pipeline failed'
         }
     }
 }
