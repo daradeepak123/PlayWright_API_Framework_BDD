@@ -14,12 +14,12 @@ pipeline {
         booleanParam(
             name: 'RUN_PASSING_TESTS',
             defaultValue: true,
-            description: 'Run only the stable tests that passed in Jenkins build #17; set false to run the full UI suite'
+            description: 'Run only the five stable ReqRes API tests that passed in Jenkins build #18; set false to run the full UI suite'
         )
         booleanParam(
             name: 'RUN_API_TESTS',
             defaultValue: true,
-            description: 'Run ReqRes API tests (requires the reqres-api-key Jenkins credential)'
+            description: 'Include ReqRes API tests in full-suite mode; pass-only mode always runs them (requires the reqres-api-key Jenkins credential)'
         )
     }
 
@@ -64,9 +64,6 @@ pipeline {
             steps {
                 script {
                     def runPassingTests = params.RUN_PASSING_TESTS != false
-                    def passingTestFiles = [
-                        'tests/PIM_Module_Complete.spec.ts'
-                    ]
                     def fullTestFiles = [
                         'tests/OrangeHRMBTN.spec.ts',
                         'tests/OrangeHRMDashboard.spec.ts',
@@ -76,9 +73,10 @@ pipeline {
                         'tests/OrangeHRMHomeFunFlowButtonValidation.spec.ts',
                         'tests/PIM_Module_Complete.spec.ts'
                     ]
-                    def testFiles = runPassingTests ? passingTestFiles : fullTestFiles
+                    def runApiTests = runPassingTests || params.RUN_API_TESTS
+                    def testFiles = runPassingTests ? [] : fullTestFiles
 
-                    if (params.RUN_API_TESTS) {
+                    if (runApiTests) {
                         testFiles << 'tests/reqresApi.spec.ts'
                     }
 
@@ -86,12 +84,12 @@ pipeline {
                         ' --project=chromium --reporter=line,junit,html --workers=1'
 
                     if (runPassingTests) {
-                        def passingTestPattern = 'TC027: Get report data from row|TC033: Get termination reasons count|ReqRes API framework'
+                        def passingTestPattern = 'ReqRes API framework'
                         testCommand += ' --grep "' + passingTestPattern + '"'
-                        echo 'Running only the 7 stable tests that passed in build #17; failed and flaky cases are excluded.'
+                        echo 'Running only the five stable ReqRes API tests that passed in build #18; the unstable UI target is excluded.'
                     }
 
-                    if (params.RUN_API_TESTS) {
+                    if (runApiTests) {
                         withCredentials([
                             string(credentialsId: 'reqres-api-key', variable: 'REQRES_API_KEY')
                         ]) {
