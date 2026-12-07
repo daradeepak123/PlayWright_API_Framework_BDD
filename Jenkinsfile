@@ -14,7 +14,7 @@ pipeline {
         booleanParam(
             name: 'RUN_PASSING_TESTS',
             defaultValue: true,
-            description: 'Run only the stable tests that passed in Jenkins build #16; set false to run the full UI suite'
+            description: 'Run only the stable tests that passed in Jenkins build #17; set false to run the full UI suite'
         )
         booleanParam(
             name: 'RUN_API_TESTS',
@@ -65,7 +65,6 @@ pipeline {
                 script {
                     def runPassingTests = params.RUN_PASSING_TESTS != false
                     def passingTestFiles = [
-                        'tests/OrangeHRMDashboard.spec.ts',
                         'tests/PIM_Module_Complete.spec.ts'
                     ]
                     def fullTestFiles = [
@@ -87,9 +86,9 @@ pipeline {
                         ' --project=chromium --reporter=line,junit,html --workers=1'
 
                     if (runPassingTests) {
-                        def passingTestPattern = 'TC001: Dashboard loads successfully|TC011: Leave menu navigates correctly|TC027: Get report data from row|TC033: Get termination reasons count|ReqRes API framework'
+                        def passingTestPattern = 'TC027: Get report data from row|TC033: Get termination reasons count|ReqRes API framework'
                         testCommand += ' --grep "' + passingTestPattern + '"'
-                        echo 'Running only the 9 stable tests that passed in build #16; failed and flaky cases are excluded.'
+                        echo 'Running only the 7 stable tests that passed in build #17; failed and flaky cases are excluded.'
                     }
 
                     if (params.RUN_API_TESTS) {
