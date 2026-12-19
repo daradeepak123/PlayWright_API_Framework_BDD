@@ -8,6 +8,9 @@ node_modules/
 /playwright/.auth/
 /screenshots/
 /videos/
+/.playwright-browsers/
+/allure-results/
+/allure-report/
 
 # Logs and temporary files
 *.log

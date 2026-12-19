@@ -7,6 +7,7 @@
     "read:testdata": "npm run build:scripts && node dist/scripts/readTestData.js",
     "build:scripts": "tsc scripts/readTestData.ts --outDir dist/scripts --module commonjs --target es2019 --esModuleInterop true",
     "test": "npx playwright test",
+    "test:chrome": "npx playwright test --project=chrome",
     "test:pim": "npx playwright test tests/PIM_Module_Complete.spec.ts",
     "test:api": "npx playwright test tests/reqresApi.spec.ts --reporter=line",
     "test:db": "npx playwright test tests/sqlServer.spec.ts --project=chromium --reporter=line",
@@ -19,7 +20,10 @@
     "bdd:firefox": "npx cucumber-js --profile firefox",
     "bdd:report": "npx cucumber-js && npm run bdd:generate-report",
     "bdd:generate-report": "node scripts/generateCucumberReport.js",
-    "report": "npx playwright show-report"
+    "report": "npx playwright show-report",
+    "allure:generate": "npx allure generate allure-results --clean -o allure-report",
+    "allure:open": "npx allure open allure-report",
+    "allure:test": "npx playwright test tests/allureSetup.spec.ts --project=chromium && npm run allure:generate"
   },
   "keywords": [],
   "author": "",
@@ -33,6 +37,8 @@
     "@playwright/test": "^1.62.0",
     "@types/node": "^26.1.2",
     "@types/xlsx": "^0.0.35",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
     "cucumber-html-reporter": "^7.1.1",
     "dotenv": "^17.4.2",
     "ts-node": "^10.9.1",
